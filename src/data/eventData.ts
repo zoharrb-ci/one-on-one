@@ -149,6 +149,13 @@ export interface LocaleContent {
     pauseButton: string;
     nextPhaseButton: string;
     resetButton: string;
+    gongRuleNote: string;
+    roundTotalLeftLabel: string;
+    alertRoundStart: string;
+    alertPhaseSilent: string;
+    alertRoundEnd: string;
+    visualOnlyTag: string;
+    gongPlayedTag: string;
   };
   companion: {
     url: string;
@@ -189,7 +196,7 @@ export const CONTENT: Record<Locale, LocaleContent> = {
       dateLabel: 'שבת ה12 בדצמבר',
       hoursSuffix: 'בית דני · 18:00–20:00 (ואחריו ג׳אם וסיום הכנס עד 22:30)',
       venue: 'בית דני',
-      durationLine: 'משך: שעתיים (5 סבבים של 20 דקות)',
+      durationLine: 'משך: שעתיים (5 סבבים של 15 דקות)',
       totalRounds: 5,
     },
     nav: {
@@ -227,14 +234,14 @@ export const CONTENT: Record<Locale, LocaleContent> = {
     rounds: {
       kicker: '02 · מבנה הסבבים',
       heading: 'איך זה עובד?',
-      tabAnatomy: 'מבנה המפגש (20 דק׳)',
+      tabAnatomy: 'מבנה המפגש (15 דק׳)',
       tabFlow: 'התנהלות במרחב',
       phases: [
         {
           id: 'invite',
           index: '01',
-          durationMinutes: 5,
-          durationLabel: '5 דקות',
+          durationMinutes: 3,
+          durationLabel: '3 דקות',
           shortLabel: 'הזמנה',
           title: 'הזמנה והגדרת גבולות',
           subtitle: 'מה חוקרים יחד בסבב הזה?',
@@ -244,8 +251,8 @@ export const CONTENT: Record<Locale, LocaleContent> = {
         {
           id: 'explore',
           index: '02',
-          durationMinutes: 10,
-          durationLabel: '10 דקות',
+          durationMinutes: 9,
+          durationLabel: '9 דקות',
           shortLabel: 'חקירה',
           title: 'חקירה גופנית ומעוף משותף',
           subtitle: 'עבודה תנועתית ממוקדת והקשבה למשקל',
@@ -255,13 +262,13 @@ export const CONTENT: Record<Locale, LocaleContent> = {
         {
           id: 'distill',
           index: '03',
-          durationMinutes: 5,
-          durationLabel: '5 דקות',
+          durationMinutes: 3,
+          durationLabel: '3 דקות',
           shortLabel: 'זיקוק',
           title: 'זיקוק ותובנה לסיום',
           subtitle: 'איסוף משותף ומעבר נקי לסבב הבא',
           guidance:
-            'עצירה רכה, שיתוף הדדי במה שעלה בגוף ובמפגש, זיקוק תובנה אחת שאפשר לקחת הלאה אל הכנס, והודיה הדדית לפני צליל הקערה הטיבטית.',
+            'עצירה רכה, שיתוף הדדי במה שעלה בגוף ובמפגש, זיקוק תובנה אחת שאפשר לקחת הלאה אל הכנס, והודיה הדדית לפני צליל הגונג לסיום הסבב.',
         },
       ],
       steps: [
@@ -273,15 +280,15 @@ export const CONTENT: Record<Locale, LocaleContent> = {
         },
         {
           number: '02',
-          title: 'בחירה חופשית עם צליל הקערה הטיבטית',
+          title: 'בחירה חופשית עם צליל הגונג',
           description:
-            'עם צליל הקערה הטיבטית, אתם בוחרים מאפשר שנעים ומסקרן לכם לפנות אליו לסבב הקרוב.',
+            'עם צליל הקערה הטיבטית בתחילת הסבב, אתם בוחרים מאפשר שנעים ומסקרן לכם לפנות אליו לסבב הקרוב.',
         },
         {
           number: '03',
-          title: 'מפגש ממוקד של 20 דקות',
+          title: 'מפגש ממוקד של 15 דקות',
           description:
-            'עבודה אינטימית ומדויקת המחולקת לשלושה מקטעים: 5 דקות הזמנה, 10 דקות חקירה גופנית, 5 דקות זיקוק.',
+            'עבודה אינטימית ומדויקת המחולקת לשלושה מקטעים: 3 דקות הזמנה, 9 דקות חקירה גופנית, 3 דקות זיקוק (גונג בתחילת ובסוף הסבב, והתראה חזותית בלבד בין השלבים).',
         },
         {
           number: '04',
@@ -345,7 +352,7 @@ export const CONTENT: Record<Locale, LocaleContent> = {
         {
           number: '02',
           title: 'מיקוד לשאלה אחת',
-          description: 'עזרו למשתתף לזקק שאלה אחת ליישום ב-10 דקות.',
+          description: 'עזרו למשתתף לזקק שאלה אחת ליישום ב-9 דקות החקירה.',
         },
         {
           number: '03',
@@ -386,7 +393,7 @@ export const CONTENT: Record<Locale, LocaleContent> = {
         {
           time: '100 דקות',
           clock: '18:15–19:55',
-          desc: '5 סבבי עבודה (20 דקות כל סבב).',
+          desc: '5 סבבי עבודה (15 דקות כל סבב + מעברים בין הסבבים).',
         },
         {
           time: '5 דקות',
@@ -431,13 +438,20 @@ export const CONTENT: Record<Locale, LocaleContent> = {
     timer: {
       roundGroupAria: 'בחירת סבב',
       roundPrefix: 'סבב',
-      bowlButton: 'קערה טיבטית',
-      muteAria: 'השתקת צליל קערה טיבטית',
-      unmuteAria: 'הפעלת צליל קערה טיבטית',
+      bowlButton: 'גונג קערה טיבטית',
+      muteAria: 'השתקת צליל גונג',
+      unmuteAria: 'הפעלת צליל גונג',
       playButton: 'הפעלת סבב',
       pauseButton: 'השהיה',
       nextPhaseButton: 'שלב הבא',
       resetButton: 'איפוס',
+      gongRuleNote: 'גונג בתחילת ובסוף סבב (15 דק׳) · התראה חזותית בלבד בין שלבים',
+      roundTotalLeftLabel: 'נותר בסבב (15 דק׳)',
+      alertRoundStart: 'תחילת סבב',
+      alertPhaseSilent: 'מעבר שלב',
+      alertRoundEnd: 'סיום סבב',
+      visualOnlyTag: 'התראה חזותית בלבד · ללא צליל',
+      gongPlayedTag: 'צליל גונג',
     },
     companion: {
       url: 'https://zoharrb-ci.github.io/An-EYE-on-Contact-Improvisation-/',
@@ -470,7 +484,7 @@ export const CONTENT: Record<Locale, LocaleContent> = {
       dateLabel: 'Saturday, December 12',
       hoursSuffix: 'Beit Dani · 18:00–20:00 (followed by Closing Jam until 22:30)',
       venue: 'Beit Dani',
-      durationLine: 'Duration: 2 hours (5 rounds of 20 minutes)',
+      durationLine: 'Duration: 2 hours (5 rounds of 15 minutes)',
       totalRounds: 5,
     },
     nav: {
@@ -508,14 +522,14 @@ export const CONTENT: Record<Locale, LocaleContent> = {
     rounds: {
       kicker: '02 · Round Structure',
       heading: 'How Does It Work?',
-      tabAnatomy: 'Session Flow (20 min)',
+      tabAnatomy: 'Session Flow (15 min)',
       tabFlow: 'Space Flow',
       phases: [
         {
           id: 'invite',
           index: '01',
-          durationMinutes: 5,
-          durationLabel: '5 min',
+          durationMinutes: 3,
+          durationLabel: '3 min',
           shortLabel: 'Invite',
           title: 'Invitation & Boundaries',
           subtitle: 'What are we exploring together in this round?',
@@ -525,8 +539,8 @@ export const CONTENT: Record<Locale, LocaleContent> = {
         {
           id: 'explore',
           index: '02',
-          durationMinutes: 10,
-          durationLabel: '10 min',
+          durationMinutes: 9,
+          durationLabel: '9 min',
           shortLabel: 'Explore',
           title: 'Physical Inquiry & Shared Flight',
           subtitle: 'Focused movement practice and listening to weight',
@@ -536,13 +550,13 @@ export const CONTENT: Record<Locale, LocaleContent> = {
         {
           id: 'distill',
           index: '03',
-          durationMinutes: 5,
-          durationLabel: '5 min',
+          durationMinutes: 3,
+          durationLabel: '3 min',
           shortLabel: 'Distill',
           title: 'Distillation & Closing Insight',
           subtitle: 'Gathering together before transitioning cleanly',
           guidance:
-            'A gentle pause to share what arose in the body and duet, distill one clear insight to carry forward, and offer gratitude before the Tibetan bowl sounds.',
+            'A gentle pause to share what arose in the body and duet, distill one clear insight to carry forward, and offer gratitude before the closing gong sounds.',
         },
       ],
       steps: [
@@ -554,15 +568,15 @@ export const CONTENT: Record<Locale, LocaleContent> = {
         },
         {
           number: '02',
-          title: 'Free Choice at the Tibetan Bowl Sound',
+          title: 'Free Choice at the Opening Gong',
           description:
-            'When the Tibetan singing bowl sounds, choose a facilitator you feel drawn to approach for the upcoming round.',
+            'When the Tibetan bowl gong sounds at the start of the round, choose a facilitator you feel drawn to approach.',
         },
         {
           number: '03',
-          title: 'Focused 20-Minute Session',
+          title: 'Focused 15-Minute Session',
           description:
-            'An intimate, structured encounter divided into three stages: 5 min invitation, 10 min physical inquiry, and 5 min distillation.',
+            'An intimate, structured encounter divided into three stages: 3 min invitation, 9 min physical inquiry, and 3 min distillation (gong at round start and end, visual cue only between stages).',
         },
         {
           number: '04',
@@ -626,7 +640,7 @@ export const CONTENT: Record<Locale, LocaleContent> = {
         {
           number: '02',
           title: 'Focus on One Question',
-          description: 'Help the participant distill one clear, actionable inquiry for the 10-minute exploration.',
+          description: 'Help the participant distill one clear, actionable inquiry for the 9-minute exploration.',
         },
         {
           number: '03',
@@ -667,7 +681,7 @@ export const CONTENT: Record<Locale, LocaleContent> = {
         {
           time: '100 min',
           clock: '18:15–19:55',
-          desc: '5 working rounds (20 minutes per round).',
+          desc: '5 working rounds (15 minutes per round + transitions between rounds).',
         },
         {
           time: '5 min',
@@ -712,13 +726,20 @@ export const CONTENT: Record<Locale, LocaleContent> = {
     timer: {
       roundGroupAria: 'Select round',
       roundPrefix: 'Round',
-      bowlButton: 'Tibetan Bowl',
-      muteAria: 'Mute Tibetan bowl sound',
-      unmuteAria: 'Unmute Tibetan bowl sound',
+      bowlButton: 'Tibetan Bowl Gong',
+      muteAria: 'Mute gong sound',
+      unmuteAria: 'Unmute gong sound',
       playButton: 'Start Round',
       pauseButton: 'Pause',
       nextPhaseButton: 'Next Stage',
       resetButton: 'Reset',
+      gongRuleNote: 'Gong at round start & end (15 min) · Visual alert only between stages',
+      roundTotalLeftLabel: 'Round remaining (15 min)',
+      alertRoundStart: 'Round Started',
+      alertPhaseSilent: 'Stage Change',
+      alertRoundEnd: 'Round Complete',
+      visualOnlyTag: 'Visual alert only · Silent',
+      gongPlayedTag: 'Gong sounded',
     },
     companion: {
       url: 'https://zoharrb-ci.github.io/An-EYE-on-Contact-Improvisation-/',
