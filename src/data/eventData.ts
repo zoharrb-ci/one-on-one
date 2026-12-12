@@ -49,6 +49,13 @@ export interface TimelineSlot {
   desc: string;
 }
 
+export interface FullDayScheduleItem {
+  clock: string;
+  title: string;
+  details?: string[];
+  isCurrentEvent?: boolean;
+}
+
 export interface LocaleContent {
   meta: {
     pageTitle: string;
@@ -59,7 +66,10 @@ export interface LocaleContent {
     facilitatorFullLine: string;
     shortDate: string;
     hours: string;
-    dateLine: string;
+    todayPrefix: string;
+    dateLabel: string;
+    hoursSuffix: string;
+    venue: string;
     durationLine: string;
     totalRounds: number;
   };
@@ -76,6 +86,7 @@ export interface LocaleContent {
     facilitatorAlt: string;
     facilitatorLinkHint: string;
     startCta: string;
+    fullScheduleCta: string;
   };
   essence: {
     kicker: string;
@@ -122,6 +133,11 @@ export interface LocaleContent {
     tabTimer: string;
     timeline: TimelineSlot[];
     afterNote: string;
+    fullDayButtonShow: string;
+    fullDayButtonHide: string;
+    fullDayHeading: string;
+    fullDayVenue: string;
+    fullDayItems: FullDayScheduleItem[];
   };
   timer: {
     roundGroupAria: string;
@@ -154,6 +170,10 @@ export const EVENT_IMAGES = {
   facilitatorPortrait: `${import.meta.env.BASE_URL}assets/aistudio/image_881774e0.png`,
 } as const;
 
+export function isEventDayToday(now: Date = new Date()): boolean {
+  return now.getFullYear() === 2026 && now.getMonth() === 11 && now.getDate() === 12;
+}
+
 export const CONTENT: Record<Locale, LocaleContent> = {
   he: {
     meta: {
@@ -163,9 +183,12 @@ export const CONTENT: Record<Locale, LocaleContent> = {
       year: '2026',
       facilitatorName: 'נדב אלבה שרון',
       facilitatorFullLine: 'מנחה: נדב אלבה שרון',
-      shortDate: '20.12',
+      shortDate: '12/12',
       hours: '18:00–20:00',
-      dateLine: 'תאריך: 20.12 · שעות: 18:00–20:00 (ולאחר מכן ג׳אם עד חצות)',
+      todayPrefix: 'היום',
+      dateLabel: 'שבת ה12 בדצמבר',
+      hoursSuffix: 'בית דני · 18:00–20:00 (ואחריו ג׳אם וסיום הכנס עד 22:30)',
+      venue: 'בית דני',
       durationLine: 'משך: שעתיים (5 סבבים של 20 דקות)',
       totalRounds: 5,
     },
@@ -190,6 +213,7 @@ export const CONTENT: Record<Locale, LocaleContent> = {
       facilitatorAlt: 'נדב אלבה שרון — מנחה אירוע אחד על אחד',
       facilitatorLinkHint: 'לפרופיל המנחה',
       startCta: 'כניסה למדריך',
+      fullScheduleCta: 'לו״ז מלא — שבת 12/12',
     },
     essence: {
       kicker: '01 · מהות האירוע',
@@ -349,7 +373,7 @@ export const CONTENT: Record<Locale, LocaleContent> = {
       tagsLine: 'קונטקט אימפרוביזציה · עבודת כוח משיכה · ליפול לאיזון',
     },
     schedule: {
-      kicker: '06 · 20.12.2026 · 18:00–20:00',
+      kicker: '06 · שבת 12/12 · בית דני · 18:00–20:00',
       heading: 'לו״ז האירוע המלא',
       tabTimeline: 'לוח זמנים',
       tabTimer: 'טיימר סבבים',
@@ -367,10 +391,42 @@ export const CONTENT: Record<Locale, LocaleContent> = {
         {
           time: '5 דקות',
           clock: '19:55–20:00',
-          desc: 'סיום והתאוששות (Cool Down) – מעבר רך לג׳אם הפתוח עד חצות.',
+          desc: 'סיום והתאוששות (Cool Down) – מעבר רך לג׳אם ולסיום אירועי הכנס (20:00–22:30).',
         },
       ],
-      afterNote: 'מנחה: נדב אלבה שרון · ולאחר הסיום ג׳אם פתוח עד חצות',
+      afterNote: 'מנחה: נדב אלבה שרון · בית דני · ג׳אם וסיום הכנס 20:00–22:30',
+      fullDayButtonShow: 'לו״ז מלא — שבת 12/12 (בית דני)',
+      fullDayButtonHide: 'הסתרת הלו״ז המלא של יום שבת',
+      fullDayHeading: 'שבת 12/12 · בית דני',
+      fullDayVenue: 'לוח הזמנים המלא ליום שבת בכנס הקונטקט',
+      fullDayItems: [
+        {
+          clock: '10:00–14:00',
+          title: 'אינטנסיבים',
+          details: ['בום גון לי ותומר נבות', 'אנג׳ליקה דוני'],
+        },
+        {
+          clock: '16:00–18:00',
+          title: 'שיעורים',
+          details: ['טלי זבילביץ / ורדי צח / אורי דיקר'],
+        },
+        {
+          clock: '18:00–20:00',
+          title: 'אחד על אחד',
+          details: ['מנחה: נדב אלבה שרון'],
+          isCurrentEvent: true,
+        },
+        {
+          clock: '18:00–20:00',
+          title: 'The ___ Between Us',
+          details: ['הקרנת סרט של היוצרת מעיין ריטר + שיחה'],
+        },
+        {
+          clock: '20:00–22:30',
+          title: 'ג׳אם וסיום אירועי הכנס',
+          details: ['מוזיקאי: אלדר ברוך'],
+        },
+      ],
     },
     timer: {
       roundGroupAria: 'בחירת סבב',
@@ -408,9 +464,12 @@ export const CONTENT: Record<Locale, LocaleContent> = {
       year: '2026',
       facilitatorName: 'Nadav Alba Sharon',
       facilitatorFullLine: 'Facilitator: Nadav Alba Sharon',
-      shortDate: '20.12',
+      shortDate: '12/12',
       hours: '18:00–20:00',
-      dateLine: 'Date: 20.12 · Hours: 18:00–20:00 (followed by an open jam until midnight)',
+      todayPrefix: 'Today',
+      dateLabel: 'Saturday, December 12',
+      hoursSuffix: 'Beit Dani · 18:00–20:00 (followed by Closing Jam until 22:30)',
+      venue: 'Beit Dani',
       durationLine: 'Duration: 2 hours (5 rounds of 20 minutes)',
       totalRounds: 5,
     },
@@ -435,6 +494,7 @@ export const CONTENT: Record<Locale, LocaleContent> = {
       facilitatorAlt: 'Nadav Alba Sharon — One on One Facilitator',
       facilitatorLinkHint: 'Meet the facilitator',
       startCta: 'Enter the Guide',
+      fullScheduleCta: 'Full Schedule — Sat 12/12',
     },
     essence: {
       kicker: '01 · Event Essence',
@@ -594,7 +654,7 @@ export const CONTENT: Record<Locale, LocaleContent> = {
       tagsLine: 'Contact Improvisation · Gravity & Balance · Falling to Balance',
     },
     schedule: {
-      kicker: '06 · 20.12.2026 · 18:00–20:00',
+      kicker: '06 · Saturday 12/12 · Beit Dani · 18:00–20:00',
       heading: 'Full Event Schedule',
       tabTimeline: 'Timeline',
       tabTimer: 'Round Timer',
@@ -612,10 +672,42 @@ export const CONTENT: Record<Locale, LocaleContent> = {
         {
           time: '5 min',
           clock: '19:55–20:00',
-          desc: 'Closing & Cool Down — a soft transition into the open jam until midnight.',
+          desc: 'Closing & Cool Down — soft transition into the Closing Jam (20:00–22:30).',
         },
       ],
-      afterNote: 'Facilitator: Nadav Alba Sharon · Followed by an open jam until midnight',
+      afterNote: 'Facilitator: Nadav Alba Sharon · Beit Dani · Closing Jam 20:00–22:30',
+      fullDayButtonShow: 'Full Day Schedule — Sat 12/12 (Beit Dani)',
+      fullDayButtonHide: 'Hide Full Saturday Schedule',
+      fullDayHeading: 'Saturday 12/12 · Beit Dani',
+      fullDayVenue: 'Complete Saturday Program — Contact Conference',
+      fullDayItems: [
+        {
+          clock: '10:00–14:00',
+          title: 'Intensives',
+          details: ['Bum Geun Lee & Tomer Navot', 'Angelica Doniy'],
+        },
+        {
+          clock: '16:00–18:00',
+          title: 'Classes',
+          details: ['Tali Zvilevich / Vardi Tzach / Ori Diker'],
+        },
+        {
+          clock: '18:00–20:00',
+          title: 'One on One',
+          details: ['Facilitator: Nadav Alba Sharon'],
+          isCurrentEvent: true,
+        },
+        {
+          clock: '18:00–20:00',
+          title: 'The ___ Between Us',
+          details: ['Film screening by Maayan Ritter + discussion'],
+        },
+        {
+          clock: '20:00–22:30',
+          title: 'Closing Jam & Conference Finale',
+          details: ['Live music: Eldar Baruch'],
+        },
+      ],
     },
     timer: {
       roundGroupAria: 'Select round',
