@@ -1,0 +1,6 @@
+{
+  "name": "אחד על אחד | כנס הקונטקט הישראלי 2026",
+  "description": "מדריך אינטראקטיבי ולוח זמנים לאירוע אחד על אחד בכנס הקונטקט הישראלי 2026, בהנחיית נדב אלבה שרון.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
