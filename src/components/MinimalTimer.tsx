@@ -111,44 +111,51 @@ export function MinimalTimer({ locale }: MinimalTimerProps) {
   };
 
   return (
-    <div className="space-y-8">
-      {/* Round Selector */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={copy.timer.roundGroupAria}>
+    <div className="space-y-6 sm:space-y-8">
+      {/* Round Selector + Tibetan Bowl Controls */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div
+          className="grid grid-cols-5 gap-1.5 sm:flex sm:flex-wrap sm:items-center"
+          role="group"
+          aria-label={copy.timer.roundGroupAria}
+        >
           {[1, 2, 3, 4, 5].map((round) => (
             <button
               key={round}
               type="button"
               onClick={() => selectRound(round)}
-              className={`whitespace-nowrap shrink-0 rounded-lg px-3.5 py-2 text-sm tabular-nums transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#0891b2] ${
+              className={`min-h-[44px] whitespace-nowrap rounded-lg px-2 py-2 text-xs tabular-nums transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#0891b2] sm:min-h-[40px] sm:px-3.5 sm:text-sm ${
                 currentRound === round
                   ? 'bg-[#0891b2] font-medium text-white'
                   : 'bg-[#f0f9ff] text-[#475569] hover:bg-[#e0f2fe] hover:text-[#0e7490]'
               }`}
             >
-              {copy.timer.roundPrefix} {round}
+              <span className="sm:hidden">{round}</span>
+              <span className="hidden sm:inline">
+                {copy.timer.roundPrefix} {round}
+              </span>
             </button>
           ))}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={() => triggerBowl('soft')}
-            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[#0891b2] ${
+            className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[#0891b2] sm:min-h-[40px] sm:flex-none ${
               bowlResonating
                 ? 'border-[#0891b2] bg-[#e0f2fe] text-[#0e7490]'
                 : 'border-[#bae6fd] bg-white text-[#0e7490] hover:bg-[#f0f9ff]'
             }`}
           >
-            <AudioLines className="h-3.5 w-3.5 shrink-0" />
+            <AudioLines className="h-4 w-4 shrink-0" />
             <span>{copy.timer.bowlButton}</span>
           </button>
           <button
             type="button"
             onClick={() => setSoundEnabled((prev) => !prev)}
             aria-label={soundEnabled ? copy.timer.muteAria : copy.timer.unmuteAria}
-            className="inline-flex items-center justify-center rounded-lg border border-[#bae6fd] bg-white p-2 text-[#0e7490] transition-colors hover:bg-[#f0f9ff] focus-visible:outline-2 focus-visible:outline-[#0891b2]"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#bae6fd] bg-white p-2 text-[#0e7490] transition-colors hover:bg-[#f0f9ff] focus-visible:outline-2 focus-visible:outline-[#0891b2] sm:min-h-[40px] sm:min-w-[40px]"
           >
             {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4 opacity-50" />}
           </button>
@@ -156,19 +163,19 @@ export function MinimalTimer({ locale }: MinimalTimerProps) {
       </div>
 
       {/* Airy Clock Display */}
-      <div className="rounded-2xl bg-gradient-to-b from-[#f0f9ff]/90 to-[#f0fdfa]/70 px-6 py-10 text-center">
-        <div className="text-sm font-medium text-[#0891b2]">
-          {activePhase.title} · {activePhase.durationLabel}
+      <div className="rounded-2xl bg-gradient-to-b from-[#f0f9ff]/90 to-[#f0fdfa]/70 px-4 py-8 text-center sm:px-6 sm:py-10">
+        <div className="text-xs font-medium text-[#0891b2] sm:text-sm">
+          {copy.timer.roundPrefix} {currentRound} · {activePhase.title} ({activePhase.durationLabel})
         </div>
         <div
-          className="my-4 text-6xl font-light tracking-tight tabular-nums text-[#1e3a5f] sm:text-7xl"
+          className="my-4 text-5xl font-light tracking-tight tabular-nums text-[#1e3a5f] sm:text-7xl"
           dir="ltr"
         >
           {formatClock(secondsLeft)}
         </div>
 
         {/* Hairline Progress Track */}
-        <div className="mx-auto mt-6 h-1 max-w-sm overflow-hidden rounded-full bg-[#bae6fd]/60">
+        <div className="mx-auto mt-5 h-1 max-w-sm overflow-hidden rounded-full bg-[#bae6fd]/60 sm:mt-6">
           <div
             className="h-full rounded-full bg-[#06b6d4] transition-transform duration-300"
             style={{
@@ -180,7 +187,7 @@ export function MinimalTimer({ locale }: MinimalTimerProps) {
         </div>
 
         {/* Phase Switcher */}
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+        <div className="mt-5 grid grid-cols-3 gap-1.5 sm:mt-6 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-2">
           {phases.map((phase, idx) => (
             <button
               key={phase.id}
@@ -189,7 +196,7 @@ export function MinimalTimer({ locale }: MinimalTimerProps) {
                 setPhaseIndex(idx);
                 setSecondsLeft(phaseDurationsSec[idx]);
               }}
-              className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs tabular-nums transition-colors ${
+              className={`min-h-[40px] rounded-lg px-2 py-1.5 text-[11px] tabular-nums transition-colors sm:whitespace-nowrap sm:px-3 sm:text-xs ${
                 idx === phaseIndex
                   ? 'bg-white font-medium text-[#0e7490] shadow-xs'
                   : 'text-[#64748b] hover:text-[#0e7490]'
@@ -202,11 +209,11 @@ export function MinimalTimer({ locale }: MinimalTimerProps) {
       </div>
 
       {/* Simple Controls */}
-      <div className="flex flex-wrap items-center justify-center gap-3">
+      <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-3">
         <button
           type="button"
           onClick={toggleRun}
-          className="inline-flex min-w-[150px] items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#0891b2] px-6 py-3 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#0e7490] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0891b2]"
+          className="col-span-2 inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#0891b2] px-6 py-3 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#0e7490] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0891b2] sm:col-span-1 sm:min-h-[44px] sm:min-w-[150px]"
         >
           {isRunning ? (
             <>
@@ -224,7 +231,7 @@ export function MinimalTimer({ locale }: MinimalTimerProps) {
         <button
           type="button"
           onClick={nextPhase}
-          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#bae6fd] bg-white px-5 py-3 text-sm font-medium text-[#0e7490] transition-colors hover:bg-[#f0f9ff] focus-visible:outline-2 focus-visible:outline-[#0891b2]"
+          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#bae6fd] bg-white px-4 py-2.5 text-sm font-medium text-[#0e7490] transition-colors hover:bg-[#f0f9ff] focus-visible:outline-2 focus-visible:outline-[#0891b2] sm:px-5"
         >
           <SkipForward className="h-4 w-4 shrink-0" />
           <span>{copy.timer.nextPhaseButton}</span>
@@ -233,7 +240,7 @@ export function MinimalTimer({ locale }: MinimalTimerProps) {
         <button
           type="button"
           onClick={resetRound}
-          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#bae6fd] bg-white px-5 py-3 text-sm font-medium text-[#475569] transition-colors hover:bg-[#f0f9ff] hover:text-[#0e7490] focus-visible:outline-2 focus-visible:outline-[#0891b2]"
+          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#bae6fd] bg-white px-4 py-2.5 text-sm font-medium text-[#475569] transition-colors hover:bg-[#f0f9ff] hover:text-[#0e7490] focus-visible:outline-2 focus-visible:outline-[#0891b2] sm:px-5"
         >
           <RotateCcw className="h-4 w-4 shrink-0" />
           <span>{copy.timer.resetButton}</span>

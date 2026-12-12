@@ -49,9 +49,14 @@ export default function App() {
   const hasPrev = currentIndex > 0;
   const hasNext = currentIndex < screens.length - 1;
 
+  const navigateToScreen = (id: ScreenId) => {
+    setActiveScreen(id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const goToIndex = (index: number) => {
     const safe = Math.max(0, Math.min(screens.length - 1, index));
-    setActiveScreen(screens[safe].id);
+    navigateToScreen(screens[safe].id);
   };
 
   useEffect(() => {
@@ -84,7 +89,7 @@ export default function App() {
   const ExternalArrow = isRtl ? ArrowUpLeft : ArrowUpRight;
 
   return (
-    <div dir={isRtl ? 'rtl' : 'ltr'} className="relative flex min-h-screen flex-col overflow-x-hidden">
+    <div dir={isRtl ? 'rtl' : 'ltr'} className="relative flex min-h-dvh flex-col overflow-x-hidden">
       {/* Subtle Ambient Ocean Wave Backdrop */}
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
         <svg
@@ -114,14 +119,14 @@ export default function App() {
         </svg>
       </div>
 
-      {/* Top Bar: 3 clean zones separated by gap-8 */}
-      <header className="sticky top-0 z-30 border-b border-[#06b6d4]/12 bg-[#f0f9ff]/80 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-8 px-6 py-4 lg:px-10">
+      {/* Top Bar: 3 clean zones, zero overflow down to 320px */}
+      <header className="sticky top-0 z-30 border-b border-[#06b6d4]/12 bg-[#f0f9ff]/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-3 px-4 py-3 sm:gap-8 sm:px-6 sm:py-4 lg:px-10">
           {/* Zone 1: Single-line Brand Wordmark */}
           <button
             type="button"
-            onClick={() => setActiveScreen('cover')}
-            className="whitespace-nowrap shrink-0 text-lg font-bold tracking-tight text-[#0e7490] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0891b2]"
+            onClick={() => navigateToScreen('cover')}
+            className="min-h-[40px] whitespace-nowrap shrink-0 text-base font-bold tracking-tight text-[#0e7490] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0891b2] sm:text-lg"
           >
             {copy.meta.brand}
           </button>
@@ -134,7 +139,7 @@ export default function App() {
                 <button
                   key={screen.id}
                   type="button"
-                  onClick={() => setActiveScreen(screen.id)}
+                  onClick={() => navigateToScreen(screen.id)}
                   className={`whitespace-nowrap shrink-0 border-b-2 py-1 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#0891b2] ${
                     active
                       ? 'border-[#0891b2] font-medium text-[#0e7490]'
@@ -148,12 +153,12 @@ export default function App() {
           </nav>
 
           {/* Zone 3: Language Switch + Primary Action */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 shrink-0 sm:gap-3">
             <button
               type="button"
               onClick={toggleLocale}
               aria-label={copy.nav.switchLangAria}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-[#bae6fd] bg-white/80 px-3 py-2 text-xs font-medium text-[#0e7490] transition-colors duration-150 hover:bg-white focus-visible:outline-2 focus-visible:outline-[#0891b2]"
+              className="inline-flex min-h-[40px] items-center gap-1 whitespace-nowrap shrink-0 rounded-lg border border-[#bae6fd] bg-white/85 px-2.5 py-2 text-xs font-medium text-[#0e7490] transition-colors duration-150 hover:bg-white focus-visible:outline-2 focus-visible:outline-[#0891b2] sm:gap-1.5 sm:px-3"
             >
               <Globe className="h-3.5 w-3.5 shrink-0" />
               <span>{copy.nav.switchLangLabel}</span>
@@ -162,22 +167,23 @@ export default function App() {
             <button
               type="button"
               onClick={() => {
-                setActiveScreen('schedule');
+                navigateToScreen('schedule');
                 setScheduleView('timer');
               }}
-              className="whitespace-nowrap shrink-0 rounded-lg bg-[#0891b2] px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#0e7490] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0891b2]"
+              className="min-h-[40px] whitespace-nowrap shrink-0 rounded-lg bg-[#0891b2] px-3 py-2 text-xs font-medium text-white transition-colors duration-150 hover:bg-[#0e7490] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0891b2] sm:px-4 sm:text-sm"
             >
-              {copy.nav.scheduleCta}
+              <span className="sm:hidden">{isRtl ? 'טיימר' : 'Timer'}</span>
+              <span className="hidden sm:inline">{copy.nav.scheduleCta}</span>
             </button>
           </div>
         </div>
       </header>
 
       {/* Main Single-Focus Stage (Minimum Information Per Screen) */}
-      <main className="mx-auto flex w-full max-w-[920px] flex-1 flex-col justify-center px-6 py-12 sm:py-16 lg:px-10">
-        {/* Mobile Compact Chapter Bar */}
+      <main className="mx-auto flex w-full max-w-[920px] flex-1 flex-col justify-center px-4 py-7 sm:px-6 sm:py-14 lg:px-10">
+        {/* Mobile Scrollable Chapter Bar (start-aligned so leading tab never clips) */}
         <div
-          className="mb-8 flex items-center justify-center gap-1 overflow-x-auto pb-1 md:hidden"
+          className="no-scrollbar -mx-4 mb-6 flex items-center justify-start gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:mb-8 sm:justify-center sm:px-0 md:hidden"
           role="tablist"
           aria-label={copy.nav.mobileTabAriaLabel}
         >
@@ -189,11 +195,11 @@ export default function App() {
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setActiveScreen(screen.id)}
-                className={`whitespace-nowrap shrink-0 rounded-lg px-3 py-1.5 text-xs transition-colors ${
+                onClick={() => navigateToScreen(screen.id)}
+                className={`min-h-[40px] whitespace-nowrap shrink-0 rounded-lg px-3.5 py-2 text-xs transition-colors ${
                   active
-                    ? 'bg-white font-medium text-[#0e7490] shadow-xs'
-                    : 'text-[#475569] hover:text-[#0e7490]'
+                    ? 'bg-white font-semibold text-[#0e7490] shadow-xs'
+                    : 'bg-white/40 text-[#475569] hover:bg-white/70 hover:text-[#0e7490]'
                 }`}
               >
                 {screen.label}
@@ -270,11 +276,11 @@ export default function App() {
               </blockquote>
             </div>
 
-            <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-4 sm:mt-10">
               <button
                 type="button"
-                onClick={() => setActiveScreen('essence')}
-                className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-[#0891b2] px-7 py-3.5 text-base font-medium text-white shadow-[0_8px_24px_rgba(8,145,178,0.2)] transition-colors duration-150 hover:bg-[#0e7490] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0891b2]"
+                onClick={() => navigateToScreen('essence')}
+                className="inline-flex min-h-[48px] items-center gap-2 whitespace-nowrap rounded-xl bg-[#0891b2] px-7 py-3.5 text-base font-medium text-white shadow-[0_8px_24px_rgba(8,145,178,0.2)] transition-colors duration-150 hover:bg-[#0e7490] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0891b2]"
               >
                 <span>{copy.cover.startCta}</span>
                 <NextChevron className="h-4 w-4 shrink-0" />
@@ -285,13 +291,13 @@ export default function App() {
 
         {/* SCREEN 2: ESSENCE */}
         {activeScreen === 'essence' && (
-          <section className="rounded-3xl border border-[#06b6d4]/15 bg-white/88 p-8 shadow-[0_12px_40px_rgba(8,145,178,0.08)] backdrop-blur-sm sm:p-14">
+          <section className="rounded-3xl border border-[#06b6d4]/15 bg-white/88 p-6 shadow-[0_12px_40px_rgba(8,145,178,0.08)] backdrop-blur-sm sm:p-10 md:p-14">
             <p className="mb-3 text-sm text-[#64748b]">{copy.essence.kicker}</p>
-            <h2 className="headline-balance mb-8 text-3xl font-bold text-[#0e7490] sm:text-4xl">
+            <h2 className="headline-balance mb-6 text-2xl font-bold text-[#0e7490] sm:mb-8 sm:text-4xl">
               {copy.essence.heading}
             </h2>
 
-            <div className="space-y-6 text-lg leading-[1.95] text-[#334155] sm:text-xl">
+            <div className="space-y-5 text-base leading-[1.9] text-[#334155] sm:space-y-6 sm:text-xl sm:leading-[1.95]">
               <p>
                 {copy.essence.leadBefore}
                 <strong className="font-semibold text-[#0891b2]">
@@ -306,20 +312,20 @@ export default function App() {
 
         {/* SCREEN 3: ROUNDS STRUCTURE */}
         {activeScreen === 'rounds' && (
-          <section className="rounded-3xl border border-[#06b6d4]/15 bg-white/88 p-8 shadow-[0_12px_40px_rgba(8,145,178,0.08)] backdrop-blur-sm sm:p-14">
-            <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <section className="rounded-3xl border border-[#06b6d4]/15 bg-white/88 p-6 shadow-[0_12px_40px_rgba(8,145,178,0.08)] backdrop-blur-sm sm:p-10 md:p-14">
+            <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
               <div>
                 <p className="mb-2 text-sm text-[#64748b]">{copy.rounds.kicker}</p>
-                <h2 className="headline-balance text-3xl font-bold text-[#0e7490] sm:text-4xl">
+                <h2 className="headline-balance text-2xl font-bold text-[#0e7490] sm:text-4xl">
                   {copy.rounds.heading}
                 </h2>
               </div>
 
-              <div className="inline-flex w-fit items-center gap-1 rounded-xl bg-[#f0f9ff] p-1">
+              <div className="flex w-full items-center gap-1 rounded-xl bg-[#f0f9ff] p-1 sm:inline-flex sm:w-fit">
                 <button
                   type="button"
                   onClick={() => setRoundsView('anatomy')}
-                  className={`whitespace-nowrap rounded-lg px-4 py-2 text-sm transition-colors ${
+                  className={`min-h-[42px] flex-1 rounded-lg px-3 py-2 text-xs transition-colors sm:flex-none sm:whitespace-nowrap sm:px-4 sm:text-sm ${
                     roundsView === 'anatomy'
                       ? 'bg-white font-medium text-[#0e7490] shadow-xs'
                       : 'text-[#475569] hover:text-[#0e7490]'
@@ -330,7 +336,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setRoundsView('flow')}
-                  className={`whitespace-nowrap rounded-lg px-4 py-2 text-sm transition-colors ${
+                  className={`min-h-[42px] flex-1 rounded-lg px-3 py-2 text-xs transition-colors sm:flex-none sm:whitespace-nowrap sm:px-4 sm:text-sm ${
                     roundsView === 'flow'
                       ? 'bg-white font-medium text-[#0e7490] shadow-xs'
                       : 'text-[#475569] hover:text-[#0e7490]'
@@ -396,20 +402,20 @@ export default function App() {
 
         {/* SCREEN 4: PARTICIPANTS */}
         {activeScreen === 'participants' && (
-          <section className="rounded-3xl border border-[#06b6d4]/15 bg-white/88 p-8 shadow-[0_12px_40px_rgba(8,145,178,0.08)] backdrop-blur-sm sm:p-14">
-            <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <section className="rounded-3xl border border-[#06b6d4]/15 bg-white/88 p-6 shadow-[0_12px_40px_rgba(8,145,178,0.08)] backdrop-blur-sm sm:p-10 md:p-14">
+            <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
               <div>
                 <p className="mb-2 text-sm text-[#64748b]">{copy.participants.kicker}</p>
-                <h2 className="headline-balance text-3xl font-bold text-[#0e7490] sm:text-4xl">
+                <h2 className="headline-balance text-2xl font-bold text-[#0e7490] sm:text-4xl">
                   {copy.participants.heading}
                 </h2>
               </div>
 
-              <div className="inline-flex w-fit items-center gap-1 rounded-xl bg-[#f0f9ff] p-1">
+              <div className="flex w-full items-center gap-1 rounded-xl bg-[#f0f9ff] p-1 sm:inline-flex sm:w-fit">
                 <button
                   type="button"
                   onClick={() => setParticipantsView('requests')}
-                  className={`whitespace-nowrap rounded-lg px-4 py-2 text-sm transition-colors ${
+                  className={`min-h-[42px] flex-1 rounded-lg px-3 py-2 text-xs transition-colors sm:flex-none sm:whitespace-nowrap sm:px-4 sm:text-sm ${
                     participantsView === 'requests'
                       ? 'bg-white font-medium text-[#0e7490] shadow-xs'
                       : 'text-[#475569] hover:text-[#0e7490]'
@@ -420,7 +426,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setParticipantsView('safety')}
-                  className={`whitespace-nowrap rounded-lg px-4 py-2 text-sm transition-colors ${
+                  className={`min-h-[42px] flex-1 rounded-lg px-3 py-2 text-xs transition-colors sm:flex-none sm:whitespace-nowrap sm:px-4 sm:text-sm ${
                     participantsView === 'safety'
                       ? 'bg-white font-medium text-[#0e7490] shadow-xs'
                       : 'text-[#475569] hover:text-[#0e7490]'
@@ -463,12 +469,12 @@ export default function App() {
 
         {/* SCREEN 5: MENTORS */}
         {activeScreen === 'mentors' && (
-          <section className="rounded-3xl border border-[#06b6d4]/15 bg-white/88 p-8 shadow-[0_12px_40px_rgba(8,145,178,0.08)] backdrop-blur-sm sm:p-14">
+          <section className="rounded-3xl border border-[#06b6d4]/15 bg-white/88 p-6 shadow-[0_12px_40px_rgba(8,145,178,0.08)] backdrop-blur-sm sm:p-10 md:p-14">
             <p className="mb-2 text-sm text-[#64748b]">{copy.mentors.kicker}</p>
-            <h2 className="headline-balance mb-3 text-3xl font-bold text-[#0e7490] sm:text-4xl">
+            <h2 className="headline-balance mb-3 text-2xl font-bold text-[#0e7490] sm:text-4xl">
               {copy.mentors.heading}
             </h2>
-            <p className="mb-8 text-base leading-relaxed text-[#64748b]">{copy.mentors.intro}</p>
+            <p className="mb-6 text-base leading-relaxed text-[#64748b] sm:mb-8">{copy.mentors.intro}</p>
 
             <div className="divide-y divide-[#e0f2fe]">
               {copy.mentors.guidelines.map((item, idx) => {
@@ -514,9 +520,9 @@ export default function App() {
 
         {/* SCREEN 6: FACILITATOR */}
         {activeScreen === 'facilitator' && (
-          <section className="rounded-3xl border border-[#06b6d4]/15 bg-white/88 p-8 shadow-[0_12px_40px_rgba(8,145,178,0.08)] backdrop-blur-sm sm:p-14">
-            <div className="grid grid-cols-1 items-center gap-8 sm:grid-cols-12 sm:gap-10">
-              <div className="sm:col-span-5">
+          <section className="rounded-3xl border border-[#06b6d4]/15 bg-white/88 p-6 shadow-[0_12px_40px_rgba(8,145,178,0.08)] backdrop-blur-sm sm:p-10 md:p-14">
+            <div className="grid grid-cols-1 items-center gap-6 sm:grid-cols-12 sm:gap-10">
+              <div className="mx-auto w-full max-w-[260px] sm:col-span-5 sm:max-w-none">
                 <img
                   src={EVENT_IMAGES.facilitatorPortrait}
                   alt={copy.facilitator.imageAlt}
@@ -526,13 +532,13 @@ export default function App() {
               </div>
               <div className="sm:col-span-7">
                 <p className="mb-2 text-sm text-[#64748b]">{copy.facilitator.kicker}</p>
-                <h2 className="headline-balance mb-5 text-3xl font-bold text-[#0e7490] sm:text-4xl">
+                <h2 className="headline-balance mb-4 text-2xl font-bold text-[#0e7490] sm:mb-5 sm:text-4xl">
                   {copy.facilitator.name}
                 </h2>
-                <p className="mb-4 text-lg leading-[1.85] text-[#334155]">
+                <p className="mb-4 text-base leading-[1.85] text-[#334155] sm:text-lg">
                   {copy.facilitator.summary}
                 </p>
-                <p className="text-base leading-relaxed text-[#64748b]">
+                <p className="text-sm leading-relaxed text-[#64748b] sm:text-base">
                   {copy.facilitator.tagsLine}
                 </p>
               </div>
@@ -542,20 +548,20 @@ export default function App() {
 
         {/* SCREEN 7: SCHEDULE & MINIMAL TIMER */}
         {activeScreen === 'schedule' && (
-          <section className="rounded-3xl border border-[#06b6d4]/15 bg-white/88 p-8 shadow-[0_12px_40px_rgba(8,145,178,0.08)] backdrop-blur-sm sm:p-14">
-            <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <section className="rounded-3xl border border-[#06b6d4]/15 bg-white/88 p-6 shadow-[0_12px_40px_rgba(8,145,178,0.08)] backdrop-blur-sm sm:p-10 md:p-14">
+            <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
               <div>
                 <p className="mb-2 text-sm tabular-nums text-[#64748b]">{copy.schedule.kicker}</p>
-                <h2 className="headline-balance text-3xl font-bold text-[#0e7490] sm:text-4xl">
+                <h2 className="headline-balance text-2xl font-bold text-[#0e7490] sm:text-4xl">
                   {copy.schedule.heading}
                 </h2>
               </div>
 
-              <div className="inline-flex w-fit items-center gap-1 rounded-xl bg-[#f0f9ff] p-1">
+              <div className="flex w-full items-center gap-1 rounded-xl bg-[#f0f9ff] p-1 sm:inline-flex sm:w-fit">
                 <button
                   type="button"
                   onClick={() => setScheduleView('timeline')}
-                  className={`whitespace-nowrap rounded-lg px-4 py-2 text-sm transition-colors ${
+                  className={`min-h-[42px] flex-1 rounded-lg px-3 py-2 text-xs transition-colors sm:flex-none sm:whitespace-nowrap sm:px-4 sm:text-sm ${
                     scheduleView === 'timeline'
                       ? 'bg-white font-medium text-[#0e7490] shadow-xs'
                       : 'text-[#475569] hover:text-[#0e7490]'
@@ -566,7 +572,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setScheduleView('timer')}
-                  className={`whitespace-nowrap rounded-lg px-4 py-2 text-sm transition-colors ${
+                  className={`min-h-[42px] flex-1 rounded-lg px-3 py-2 text-xs transition-colors sm:flex-none sm:whitespace-nowrap sm:px-4 sm:text-sm ${
                     scheduleView === 'timer'
                       ? 'bg-white font-medium text-[#0e7490] shadow-xs'
                       : 'text-[#475569] hover:text-[#0e7490]'
@@ -604,12 +610,12 @@ export default function App() {
         )}
 
         {/* Quiet Stepper Footer Controls */}
-        <div className="mt-10 flex items-center justify-between gap-4">
+        <div className="mt-8 flex items-center justify-between gap-4 sm:mt-10">
           <button
             type="button"
             disabled={!hasPrev}
             onClick={() => goToIndex(currentIndex - 1)}
-            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[#0891b2] ${
+            className={`inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[#0891b2] ${
               hasPrev ? 'text-[#0e7490] hover:bg-white/75' : 'pointer-events-none opacity-0'
             }`}
           >
@@ -625,7 +631,7 @@ export default function App() {
             type="button"
             disabled={!hasNext}
             onClick={() => goToIndex(currentIndex + 1)}
-            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[#0891b2] ${
+            className={`inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[#0891b2] ${
               hasNext ? 'text-[#0e7490] hover:bg-white/75' : 'pointer-events-none opacity-0'
             }`}
           >
@@ -636,7 +642,7 @@ export default function App() {
       </main>
 
       {/* Quiet Footer with Personal Learning Companion & Contact IL Links */}
-      <footer className="border-t border-[#06b6d4]/12 bg-[#f0f9ff]/60 py-7">
+      <footer className="border-t border-[#06b6d4]/12 bg-[#f0f9ff]/60 py-7 pb-[calc(1.75rem+env(safe-area-inset-bottom))]">
         <div className="mx-auto flex max-w-[920px] flex-col items-center gap-3 px-6 text-center">
           <a
             href={copy.companion.url}
