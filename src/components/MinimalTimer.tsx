@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { AudioLines, Pause, Play, RotateCcw, SkipForward, Volume2, VolumeX } from 'lucide-react';
-import { EVENT_META, ROUND_PHASES } from '../data/eventData';
+import { CONTENT, type Locale } from '../data/eventData';
 import { playTibetanBowl } from '../utils/bellAudio';
 
-const PHASE_DURATIONS_SEC = ROUND_PHASES.map((phase) => phase.durationMinutes * 60);
+interface MinimalTimerProps {
+  locale: Locale;
+}
 
 function formatClock(totalSeconds: number): string {
   const safe = Math.max(0, totalSeconds);
@@ -12,10 +14,14 @@ function formatClock(totalSeconds: number): string {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
-export function MinimalTimer() {
+export function MinimalTimer({ locale }: MinimalTimerProps) {
+  const copy = CONTENT[locale];
+  const phases = copy.rounds.phases;
+  const phaseDurationsSec = phases.map((phase) => phase.durationMinutes * 60);
+
   const [currentRound, setCurrentRound] = useState<number>(1);
   const [phaseIndex, setPhaseIndex] = useState<number>(0);
-  const [secondsLeft, setSecondsLeft] = useState<number>(PHASE_DURATIONS_SEC[0]);
+  const [secondsLeft, setSecondsLeft] = useState<number>(phaseDurationsSec[0]);
   const [isRunning, setIsRunning] = useState<boolean>(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [bowlResonating, setBowlResonating] = useState<boolean>(false);
@@ -36,20 +42,20 @@ export function MinimalTimer() {
       setSecondsLeft((prev) => {
         if (prev > 1) return prev - 1;
 
-        if (phaseIndex < ROUND_PHASES.length - 1) {
+        if (phaseIndex < phases.length - 1) {
           const nextPhase = phaseIndex + 1;
           setPhaseIndex(nextPhase);
           if (soundRef.current) triggerBowl('soft');
-          return PHASE_DURATIONS_SEC[nextPhase];
+          return phaseDurationsSec[nextPhase];
         }
 
         if (soundRef.current) triggerBowl('roundEnd');
 
-        if (currentRound < EVENT_META.totalRounds) {
+        if (currentRound < copy.meta.totalRounds) {
           setCurrentRound((round) => round + 1);
           setPhaseIndex(0);
           setIsRunning(false);
-          return PHASE_DURATIONS_SEC[0];
+          return phaseDurationsSec[0];
         }
 
         setIsRunning(false);
@@ -58,10 +64,10 @@ export function MinimalTimer() {
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [isRunning, phaseIndex, currentRound]);
+  }, [isRunning, phaseIndex, currentRound, copy.meta.totalRounds, phases.length, phaseDurationsSec]);
 
-  const activePhase = ROUND_PHASES[phaseIndex];
-  const totalPhaseSec = PHASE_DURATIONS_SEC[phaseIndex];
+  const activePhase = phases[phaseIndex];
+  const totalPhaseSec = phaseDurationsSec[phaseIndex];
   const progress =
     totalPhaseSec > 0 ? Math.min(100, ((totalPhaseSec - secondsLeft) / totalPhaseSec) * 100) : 100;
 
@@ -69,13 +75,13 @@ export function MinimalTimer() {
     setIsRunning(false);
     setCurrentRound(round);
     setPhaseIndex(0);
-    setSecondsLeft(PHASE_DURATIONS_SEC[0]);
+    setSecondsLeft(phaseDurationsSec[0]);
   };
 
   const toggleRun = () => {
     if (!isRunning && secondsLeft === 0) {
       setPhaseIndex(0);
-      setSecondsLeft(PHASE_DURATIONS_SEC[0]);
+      setSecondsLeft(phaseDurationsSec[0]);
     }
     if (!isRunning && soundEnabled) {
       triggerBowl('soft');
@@ -84,16 +90,16 @@ export function MinimalTimer() {
   };
 
   const nextPhase = () => {
-    if (phaseIndex < ROUND_PHASES.length - 1) {
+    if (phaseIndex < phases.length - 1) {
       const next = phaseIndex + 1;
       setPhaseIndex(next);
-      setSecondsLeft(PHASE_DURATIONS_SEC[next]);
+      setSecondsLeft(phaseDurationsSec[next]);
       if (soundEnabled) triggerBowl('soft');
-    } else if (currentRound < EVENT_META.totalRounds) {
+    } else if (currentRound < copy.meta.totalRounds) {
       setIsRunning(false);
       setCurrentRound((round) => round + 1);
       setPhaseIndex(0);
-      setSecondsLeft(PHASE_DURATIONS_SEC[0]);
+      setSecondsLeft(phaseDurationsSec[0]);
       if (soundEnabled) triggerBowl('roundEnd');
     }
   };
@@ -101,14 +107,14 @@ export function MinimalTimer() {
   const resetRound = () => {
     setIsRunning(false);
     setPhaseIndex(0);
-    setSecondsLeft(PHASE_DURATIONS_SEC[0]);
+    setSecondsLeft(phaseDurationsSec[0]);
   };
 
   return (
     <div className="space-y-8">
       {/* Round Selector */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-1.5" role="group" aria-label="בחירת סבב">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={copy.timer.roundGroupAria}>
           {[1, 2, 3, 4, 5].map((round) => (
             <button
               key={round}
@@ -120,7 +126,7 @@ export function MinimalTimer() {
                   : 'bg-[#f0f9ff] text-[#475569] hover:bg-[#e0f2fe] hover:text-[#0e7490]'
               }`}
             >
-              סבב {round}
+              {copy.timer.roundPrefix} {round}
             </button>
           ))}
         </div>
@@ -136,12 +142,12 @@ export function MinimalTimer() {
             }`}
           >
             <AudioLines className="h-3.5 w-3.5 shrink-0" />
-            <span>קערה טיבטית</span>
+            <span>{copy.timer.bowlButton}</span>
           </button>
           <button
             type="button"
             onClick={() => setSoundEnabled((prev) => !prev)}
-            aria-label={soundEnabled ? 'השתקת צליל קערה טיבטית' : 'הפעלת צליל קערה טיבטית'}
+            aria-label={soundEnabled ? copy.timer.muteAria : copy.timer.unmuteAria}
             className="inline-flex items-center justify-center rounded-lg border border-[#bae6fd] bg-white p-2 text-[#0e7490] transition-colors hover:bg-[#f0f9ff] focus-visible:outline-2 focus-visible:outline-[#0891b2]"
           >
             {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4 opacity-50" />}
@@ -168,20 +174,20 @@ export function MinimalTimer() {
             style={{
               width: '100%',
               transform: `scaleX(${progress / 100})`,
-              transformOrigin: 'right center',
+              transformOrigin: locale === 'he' ? 'right center' : 'left center',
             }}
           />
         </div>
 
         {/* Phase Switcher */}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-          {ROUND_PHASES.map((phase, idx) => (
+          {phases.map((phase, idx) => (
             <button
               key={phase.id}
               type="button"
               onClick={() => {
                 setPhaseIndex(idx);
-                setSecondsLeft(PHASE_DURATIONS_SEC[idx]);
+                setSecondsLeft(phaseDurationsSec[idx]);
               }}
               className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs tabular-nums transition-colors ${
                 idx === phaseIndex
@@ -189,7 +195,7 @@ export function MinimalTimer() {
                   : 'text-[#64748b] hover:text-[#0e7490]'
               }`}
             >
-              {phase.durationLabel} · {idx === 0 ? 'הזמנה' : idx === 1 ? 'חקירה' : 'זיקוק'}
+              {phase.durationLabel} · {phase.shortLabel}
             </button>
           ))}
         </div>
@@ -205,12 +211,12 @@ export function MinimalTimer() {
           {isRunning ? (
             <>
               <Pause className="h-4 w-4 shrink-0" />
-              <span>השהיה</span>
+              <span>{copy.timer.pauseButton}</span>
             </>
           ) : (
             <>
               <Play className="h-4 w-4 shrink-0" />
-              <span>הפעלת סבב</span>
+              <span>{copy.timer.playButton}</span>
             </>
           )}
         </button>
@@ -221,7 +227,7 @@ export function MinimalTimer() {
           className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#bae6fd] bg-white px-5 py-3 text-sm font-medium text-[#0e7490] transition-colors hover:bg-[#f0f9ff] focus-visible:outline-2 focus-visible:outline-[#0891b2]"
         >
           <SkipForward className="h-4 w-4 shrink-0" />
-          <span>שלב הבא</span>
+          <span>{copy.timer.nextPhaseButton}</span>
         </button>
 
         <button
@@ -230,7 +236,7 @@ export function MinimalTimer() {
           className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#bae6fd] bg-white px-5 py-3 text-sm font-medium text-[#475569] transition-colors hover:bg-[#f0f9ff] hover:text-[#0e7490] focus-visible:outline-2 focus-visible:outline-[#0891b2]"
         >
           <RotateCcw className="h-4 w-4 shrink-0" />
-          <span>איפוס</span>
+          <span>{copy.timer.resetButton}</span>
         </button>
       </div>
     </div>
