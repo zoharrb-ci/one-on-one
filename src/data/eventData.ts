@@ -151,7 +151,7 @@ export interface LocaleContent {
 }
 
 export const EVENT_IMAGES = {
-  facilitatorPortrait: '/assets/aistudio/image_881774e0.png',
+  facilitatorPortrait: `${import.meta.env.BASE_URL}assets/aistudio/image_881774e0.png`,
 } as const;
 
 export const CONTENT: Record<Locale, LocaleContent> = {
