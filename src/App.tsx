@@ -36,7 +36,6 @@ export default function App() {
   const [participantsView, setParticipantsView] = useState<'requests' | 'safety'>('requests');
   const [openMentorIdx, setOpenMentorIdx] = useState<number>(0);
   const [scheduleView, setScheduleView] = useState<'timeline' | 'timer'>('timeline');
-  const [showFullDaySchedule, setShowFullDaySchedule] = useState<boolean>(false);
 
   const isRtl = locale === 'he';
   const isToday = isEventDayToday();
@@ -304,7 +303,6 @@ export default function App() {
                 type="button"
                 onClick={() => {
                   setScheduleView('timeline');
-                  setShowFullDaySchedule(true);
                   navigateToScreen('schedule');
                 }}
                 className="inline-flex min-h-[48px] items-center gap-2 whitespace-nowrap rounded-xl border border-[#bae6fd] bg-white/85 px-6 py-3.5 text-sm font-medium text-[#0e7490] transition-colors duration-150 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0891b2]"
@@ -611,92 +609,31 @@ export default function App() {
             </div>
 
             {scheduleView === 'timeline' ? (
-              <div className="space-y-6">
+              <div className="space-y-4">
                 <div className="divide-y divide-[#e0f2fe] rounded-2xl bg-gradient-to-b from-[#f0fdfa]/80 to-[#f0f9ff]/40 px-6 py-2 sm:px-8">
-                  {copy.schedule.timeline.map((slot) => (
+                  {copy.schedule.fullDayItems.map((item) => (
                     <div
-                      key={slot.clock}
-                      className="flex flex-col gap-2 py-6 sm:flex-row sm:items-baseline sm:gap-8"
+                      key={`${item.clock}-${item.title}`}
+                      className="flex flex-col gap-1.5 py-5 sm:flex-row sm:items-baseline sm:gap-8"
                     >
-                      <div className="min-w-[130px] shrink-0">
-                        <div className="text-lg font-semibold tabular-nums text-[#0891b2]">
-                          {slot.time}
-                        </div>
-                        <div className="text-xs tabular-nums text-[#64748b]">{slot.clock}</div>
+                      <div
+                        className="min-w-[120px] shrink-0 text-base font-semibold tabular-nums text-[#0891b2]"
+                        dir="ltr"
+                      >
+                        {item.clock}
                       </div>
-                      <p className="text-lg leading-relaxed text-[#334155]">{slot.desc}</p>
+                      <div className="flex-1">
+                        <div className="text-lg font-semibold text-[#1e3a5f]">{item.title}</div>
+                        {item.details && item.details.length > 0 && (
+                          <div className="mt-1 space-y-0.5 text-sm text-[#475569] sm:text-base">
+                            {item.details.map((line) => (
+                              <p key={line}>{line}</p>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   ))}
-                </div>
-                <p className="text-center text-sm text-[#64748b]">{copy.schedule.afterNote}</p>
-
-                {/* Full Saturday Day Schedule Button & Expandable Program */}
-                <div className="border-t border-[#e0f2fe] pt-6">
-                  <div className="flex justify-center">
-                    <button
-                      type="button"
-                      onClick={() => setShowFullDaySchedule((prev) => !prev)}
-                      aria-expanded={showFullDaySchedule}
-                      className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-xl border border-[#bae6fd] bg-[#f0f9ff]/90 px-5 py-2.5 text-sm font-medium text-[#0e7490] transition-colors duration-150 hover:bg-[#e0f2fe] focus-visible:outline-2 focus-visible:outline-[#0891b2]"
-                    >
-                      <Calendar className="h-4 w-4 shrink-0 text-[#0891b2]" />
-                      <span>
-                        {showFullDaySchedule
-                          ? copy.schedule.fullDayButtonHide
-                          : copy.schedule.fullDayButtonShow}
-                      </span>
-                      <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-[#0891b2] transition-transform duration-200 ${
-                          showFullDaySchedule ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
-                  </div>
-
-                  {showFullDaySchedule && (
-                    <div className="mt-6 rounded-2xl border border-[#bae6fd]/70 bg-[#f8fdff] p-5 sm:p-8">
-                      <div className="mb-5 border-b border-[#e0f2fe] pb-4">
-                        <div className="text-xs text-[#64748b]">{copy.schedule.fullDayVenue}</div>
-                        <h3 className="mt-1 text-xl font-bold text-[#0e7490]">
-                          {isToday
-                            ? `${copy.meta.todayPrefix} · ${copy.schedule.fullDayHeading}`
-                            : copy.schedule.fullDayHeading}
-                        </h3>
-                      </div>
-
-                      <div className="divide-y divide-[#e0f2fe]">
-                        {copy.schedule.fullDayItems.map((item) => (
-                          <div
-                            key={`${item.clock}-${item.title}`}
-                            className={`flex flex-col gap-1.5 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-baseline sm:gap-6 ${
-                              item.isCurrentEvent
-                                ? 'rounded-xl bg-[#e0f2fe]/55 px-4 py-4 -mx-2'
-                                : ''
-                            }`}
-                          >
-                            <div
-                              className="min-w-[115px] shrink-0 text-sm font-semibold tabular-nums text-[#0891b2]"
-                              dir="ltr"
-                            >
-                              {item.clock}
-                            </div>
-                            <div className="flex-1">
-                              <div className="text-base font-semibold text-[#1e3a5f]">
-                                {item.title}
-                              </div>
-                              {item.details && item.details.length > 0 && (
-                                <div className="mt-1 space-y-0.5 text-sm text-[#475569]">
-                                  {item.details.map((line) => (
-                                    <p key={line}>{line}</p>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
                 </div>
               </div>
             ) : (
@@ -760,8 +697,16 @@ export default function App() {
           </a>
 
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-[#64748b]">
-            <span>
-              {copy.meta.fullTitle} · {copy.meta.facilitatorFullLine}
+            <span className="inline-flex flex-wrap items-center justify-center gap-x-1.5">
+              <span>{copy.creator.label}</span>
+              <span aria-hidden="true">·</span>
+              <a
+                href={`mailto:${copy.creator.email}`}
+                dir="ltr"
+                className="font-medium text-[#0e7490] underline decoration-[#06b6d4]/40 underline-offset-4 transition-colors hover:text-[#0891b2] hover:decoration-[#0891b2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0891b2]"
+              >
+                {copy.creator.email}
+              </a>
             </span>
             <span aria-hidden="true">·</span>
             <a

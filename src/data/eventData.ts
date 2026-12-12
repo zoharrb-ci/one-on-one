@@ -53,7 +53,6 @@ export interface FullDayScheduleItem {
   clock: string;
   title: string;
   details?: string[];
-  isCurrentEvent?: boolean;
 }
 
 export interface LocaleContent {
@@ -166,6 +165,10 @@ export interface LocaleContent {
   association: {
     url: string;
     label: string;
+  };
+  creator: {
+    label: string;
+    email: string;
   };
   stepper: {
     prevFallback: string;
@@ -380,28 +383,12 @@ export const CONTENT: Record<Locale, LocaleContent> = {
       tagsLine: 'קונטקט אימפרוביזציה · עבודת כוח משיכה · ליפול לאיזון',
     },
     schedule: {
-      kicker: '06 · שבת 12/12 · בית דני · 18:00–20:00',
-      heading: 'לו״ז האירוע המלא',
-      tabTimeline: 'לוח זמנים',
+      kicker: '06 · שבת 12/12 · בית דני',
+      heading: 'לו״ז מלא',
+      tabTimeline: 'לו״ז היום',
       tabTimer: 'טיימר סבבים',
-      timeline: [
-        {
-          time: '15 דקות',
-          clock: '18:00–18:15',
-          desc: 'פתיחה, התכווננות וחימום תפיסתי (Tuning In).',
-        },
-        {
-          time: '100 דקות',
-          clock: '18:15–19:55',
-          desc: '5 סבבי עבודה (15 דקות כל סבב + מעברים בין הסבבים).',
-        },
-        {
-          time: '5 דקות',
-          clock: '19:55–20:00',
-          desc: 'סיום והתאוששות (Cool Down) – מעבר רך לג׳אם ולסיום אירועי הכנס (20:00–22:30).',
-        },
-      ],
-      afterNote: 'מנחה: נדב אלבה שרון · בית דני · ג׳אם וסיום הכנס 20:00–22:30',
+      timeline: [],
+      afterNote: 'בית דני · שבת 12/12',
       fullDayButtonShow: 'לו״ז מלא — שבת 12/12 (בית דני)',
       fullDayButtonHide: 'הסתרת הלו״ז המלא של יום שבת',
       fullDayHeading: 'שבת 12/12 · בית דני',
@@ -420,8 +407,6 @@ export const CONTENT: Record<Locale, LocaleContent> = {
         {
           clock: '18:00–20:00',
           title: 'אחד על אחד',
-          details: ['מנחה: נדב אלבה שרון'],
-          isCurrentEvent: true,
         },
         {
           clock: '18:00–20:00',
@@ -463,6 +448,10 @@ export const CONTENT: Record<Locale, LocaleContent> = {
     association: {
       url: 'https://www.contactil.org/',
       label: 'עמותת הקונטקט הישראלית · contactil.org',
+    },
+    creator: {
+      label: 'יוצר: זוהר רבינוביץ',
+      email: 'zoharrb@gmail.com',
     },
     stepper: {
       prevFallback: 'הקודם',
@@ -668,28 +657,12 @@ export const CONTENT: Record<Locale, LocaleContent> = {
       tagsLine: 'Contact Improvisation · Gravity & Balance · Falling to Balance',
     },
     schedule: {
-      kicker: '06 · Saturday 12/12 · Beit Dani · 18:00–20:00',
-      heading: 'Full Event Schedule',
-      tabTimeline: 'Timeline',
+      kicker: '06 · Saturday 12/12 · Beit Dani',
+      heading: 'Full Schedule',
+      tabTimeline: "Day's Schedule",
       tabTimer: 'Round Timer',
-      timeline: [
-        {
-          time: '15 min',
-          clock: '18:00–18:15',
-          desc: 'Opening, arrival, and perceptual warm-up (Tuning In).',
-        },
-        {
-          time: '100 min',
-          clock: '18:15–19:55',
-          desc: '5 working rounds (15 minutes per round + transitions between rounds).',
-        },
-        {
-          time: '5 min',
-          clock: '19:55–20:00',
-          desc: 'Closing & Cool Down — soft transition into the Closing Jam (20:00–22:30).',
-        },
-      ],
-      afterNote: 'Facilitator: Nadav Alba Sharon · Beit Dani · Closing Jam 20:00–22:30',
+      timeline: [],
+      afterNote: 'Beit Dani · Saturday 12/12',
       fullDayButtonShow: 'Full Day Schedule — Sat 12/12 (Beit Dani)',
       fullDayButtonHide: 'Hide Full Saturday Schedule',
       fullDayHeading: 'Saturday 12/12 · Beit Dani',
@@ -708,8 +681,6 @@ export const CONTENT: Record<Locale, LocaleContent> = {
         {
           clock: '18:00–20:00',
           title: 'One on One',
-          details: ['Facilitator: Nadav Alba Sharon'],
-          isCurrentEvent: true,
         },
         {
           clock: '18:00–20:00',
@@ -751,6 +722,10 @@ export const CONTENT: Record<Locale, LocaleContent> = {
     association: {
       url: 'https://www.contactil.org/',
       label: 'Israeli Contact Association · contactil.org',
+    },
+    creator: {
+      label: 'Created by Zohar Rabinovich',
+      email: 'zoharrb@gmail.com',
     },
     stepper: {
       prevFallback: 'Previous',
